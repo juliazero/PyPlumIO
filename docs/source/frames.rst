@@ -722,7 +722,77 @@ attributes:
      - Observed room thermostat demand signal associated with mixer 1.
 
 The decoder does not establish support for additional sensors, parameter
-writes or other firmware layouts.
+writes or other firmware layouts. Legacy D2 setup requests product
+identification, standard and service parameter tables, and alert data.
+Schema, schedule, mixer and thermostat parameter requests, and the password
+request are not part of automatic setup for this layout. No writable boiler
+control is derived from its operating state.
+
+The standard and service parameter events retain their raw index and
+:class:`~pyplumio.parameters.ParameterValues` pairs. The product identifier
+and parameter write semantics have not been verified. Consequently no
+generic writable parameter descriptions are applied to these tables.
+
+The following service indices were confirmed by comparing independent
+changes made on the physical panel with captured read-only responses.
+These observations describe the tested firmware, not a writable mapping.
+
+.. list-table::
+   :widths: 15 15 50 20
+   :header-rows: 1
+
+   * - Service index
+     - Standard index
+     - Observed meaning
+     - Unit or scale
+   * - 3
+     - 17
+     - Boiler hysteresis
+     - ?C
+   * - 11
+     -
+     - Ignition soft-start time
+     - s
+   * - 26
+     - 98
+     - Boiler menu setpoint
+     - ?C
+   * - 33
+     - 123
+     - Water heater hysteresis
+     - ?C
+   * - 41
+     - 105
+     - Boiler target increase for water heater
+     - ?C
+   * - 52
+     -
+     - Mixer 1 menu setpoint
+     - ?C
+   * - 67
+     -
+     - Mixer 1 thermostat reduction
+     - ?C
+   * - 97
+     -
+     - Disable mixer pump on thermostat
+     - 0 / 1
+   * - 102
+     -
+     - Mixer valve travel time
+     - s
+   * - 120
+     -
+     - Water heater circulation enabled
+     - 0 / 1
+   * - 142
+     -
+     - Mixer deadband
+     - raw / 10 ?C
+   * - 147
+     -
+     - Mixer summer operation
+     - 0 / 1
 
 .. autoclass:: pyplumio.structures.ecomax_800_d2.MixerValveCommand
 

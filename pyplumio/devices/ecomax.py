@@ -28,6 +28,7 @@ from pyplumio.devices.thermostat import Thermostat
 from pyplumio.exceptions import RequestError
 from pyplumio.filters import on_change
 from pyplumio.frames import Frame
+from pyplumio.frames.messages import RegulatorDataMessage
 from pyplumio.helpers.event_manager import event_listener
 from pyplumio.parameters import ParameterValues
 from pyplumio.parameters.ecomax import (
@@ -43,6 +44,7 @@ from pyplumio.parameters.ecomax import (
     get_service_parameter_types,
 )
 from pyplumio.structures.alerts import ATTR_TOTAL_ALERTS
+from pyplumio.structures.ecomax_800_d2 import is_d2_regulator_data
 from pyplumio.structures.ecomax_parameters import (
     ATTR_ECOMAX_CONTROL,
     ATTR_ECOMAX_PARAMETERS,
@@ -158,6 +160,16 @@ REQUIRED_KEYS: tuple[DataKey, ...] = (
     DataKey(ATTR_PASSWORD, FrameType.REQUEST_PASSWORD),
 )
 
+# Only reads verified on the legacy controller, plus product identification.
+D2_SETUP_REQUESTS: Final = frozenset(
+    (
+        FrameType.REQUEST_UID,
+        FrameType.REQUEST_ECOMAX_PARAMETERS,
+        FrameType.REQUEST_ECOMAX_SERVICE_PARAMETERS,
+        FrameType.REQUEST_ALERTS,
+    )
+)
+
 SETUP_TIMEOUT: Final = timedelta(minutes=1)
 
 
@@ -165,7 +177,13 @@ SETUP_TIMEOUT: Final = timedelta(minutes=1)
 class EcoMAX(PhysicalDevice):
     """Represents an ecoMAX controller."""
 
-    __slots__ = ("_fuel_meter", "_parameters_lock", "_setup_keys", "_setup_task")
+    __slots__ = (
+        "_fuel_meter",
+        "_parameters_lock",
+        "_setup_keys",
+        "_setup_task",
+        "_legacy_d2",
+    )
 
     _fuel_meter: _FuelMeter
     _parameters_lock: asyncio.Lock
@@ -179,6 +197,14 @@ class EcoMAX(PhysicalDevice):
         self._parameters_lock = asyncio.Lock()
         self._setup_keys = deque(REQUIRED_KEYS)
         self._setup_task = None
+        self._legacy_d2 = False
+
+    def handle_frame(self, frame: Frame) -> None:
+        """Recognize the legacy layout before dispatching its sensor events."""
+        if isinstance(frame, RegulatorDataMessage):
+            self._legacy_d2 = is_d2_regulator_data(frame, frame.message)
+
+        super().handle_frame(frame)
 
     def reset_fuel_meter(self) -> None:
         """Reset the fuel meter baseline."""
@@ -255,6 +281,9 @@ class EcoMAX(PhysicalDevice):
 
     def _should_request_setup_key(self, data_key: DataKey) -> bool:
         """Return True if the setup data key needs to be requested."""
+        if self._legacy_d2 and data_key.provided_by not in D2_SETUP_REQUESTS:
+            return False
+
         if not self.supports_frame_type(data_key.provided_by):
             return False
 
@@ -310,8 +339,12 @@ class EcoMAX(PhysicalDevice):
     @event_listener
     async def on_event_ecomax_parameters(
         self, parameters: list[tuple[int, ParameterValues]]
-    ) -> bool:
+    ) -> bool | None:
         """Update ecoMAX parameters and dispatch the events."""
+        if self._legacy_d2:
+            # Keep raw values until the product-specific map is verified.
+            return None
+
         _LOGGER.debug("Received device parameters")
         product_info = await self.get(ATTR_PRODUCT)
         async with self._parameters_lock:
@@ -364,6 +397,9 @@ class EcoMAX(PhysicalDevice):
 
         Raw parameter values are kept under the original event name.
         """
+        if self._legacy_d2:
+            return
+
         _LOGGER.debug("Received device service parameters")
         product_info = await self.get(ATTR_PRODUCT)
         async with self._parameters_lock:
@@ -548,6 +584,10 @@ class EcoMAX(PhysicalDevice):
     @event_listener(filter=on_change)
     async def on_event_state(self, state: DeviceState) -> None:
         """Update the ecoMAX control parameter."""
+        if self._legacy_d2:
+            # Do not advertise a controller on/off command that is unverified.
+            return
+
         await self.dispatch(
             ECOMAX_CONTROL_PARAMETER.name,
             EcomaxSwitch.create_or_update(
