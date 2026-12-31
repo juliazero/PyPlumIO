@@ -171,6 +171,7 @@ class DeviceType(IntEnum):
 
     ALL = 0
     ECOMAX = 69
+    PANEL = 80
     ECOSTER = 81
     ECONET = 86
 

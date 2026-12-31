@@ -456,6 +456,12 @@ Get the list of device alerts, each is represented by the following dataclass:
 
 .. autoclass:: pyplumio.structures.alerts.Alert
 
+On the observed legacy ecoMAX 800 D2 layout, the panel broadcasts alert
+pages from its own address. The protocol accepts the observed alert
+page format only after recognizing D2 regulator telemetry on the current
+connection and delivers the pages to the ecoMAX device. Other panel
+messages are ignored. The normal alert request and page decoder are reused.
+
 Request
 ^^^^^^^
 

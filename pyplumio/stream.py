@@ -8,7 +8,7 @@ from datetime import timedelta
 import logging
 from typing import Final, NamedTuple, SupportsIndex
 
-from pyplumio.const import DeviceType
+from pyplumio.const import DeviceType, FrameType
 from pyplumio.devices import is_known_device_type
 from pyplumio.exceptions import ChecksumError, ReadError
 from pyplumio.frames import (
@@ -171,6 +171,33 @@ class Header(NamedTuple):
     econet_version: int
 
 
+LEGACY_PANEL_TYPE: Final = 30
+LEGACY_PANEL_VERSION: Final = 7
+LEGACY_ALERT_HEADER_SIZE: Final = 4
+LEGACY_ALERT_RECORD_SIZE: Final = 9
+LEGACY_MAX_ALERTS: Final = 20
+LEGACY_MAX_ALERT_PAGE: Final = 10
+
+
+def _is_legacy_panel_alert(header: Header, payload: bytes) -> bool:
+    """Accept only the observed broadcast panel alert page format."""
+    if (
+        header.recipient != DeviceType.ALL
+        or header.econet_type != LEGACY_PANEL_TYPE
+        or header.econet_version != LEGACY_PANEL_VERSION
+        or len(payload) < LEGACY_ALERT_HEADER_SIZE
+        or payload[0] != FrameType.RESPONSE_ALERTS
+    ):
+        return False
+
+    total, start, count = payload[1:4]
+    return (
+        start + count <= total <= LEGACY_MAX_ALERTS
+        and count <= LEGACY_MAX_ALERT_PAGE
+        and len(payload) == LEGACY_ALERT_HEADER_SIZE + count * LEGACY_ALERT_RECORD_SIZE
+    )
+
+
 class FrameReader:
     """Represents a frame reader."""
 
@@ -221,11 +248,14 @@ class FrameReader:
             )
             return None
 
-        if not is_known_device_type(sender):
+        payload_bytes = frame_bytes[HEADER_SIZE:BCC_INDEX]
+        if not is_known_device_type(sender) or (
+            sender == DeviceType.PANEL
+            and not _is_legacy_panel_alert(header, payload_bytes)
+        ):
             _LOGGER.debug("Skipping frame from unsupported sender (%s)", sender)
             return None
 
-        payload_bytes = frame_bytes[HEADER_SIZE:BCC_INDEX]
         frame = await Frame.create(
             frame_type=payload_bytes[0],
             recipient=DeviceType(recipient),

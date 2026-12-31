@@ -15,10 +15,13 @@ from pyplumio.const import ATTR_CONNECTED, DeviceType
 from pyplumio.devices import PhysicalDevice
 from pyplumio.exceptions import ProtocolError
 from pyplumio.frames import Frame, Request
+from pyplumio.frames.messages import RegulatorDataMessage
 from pyplumio.frames.requests import CheckDeviceRequest
+from pyplumio.frames.responses import AlertsResponse
 from pyplumio.helpers.async_cache import acache
 from pyplumio.helpers.event_manager import EventManager
 from pyplumio.stream import FrameReader, FrameWriter
+from pyplumio.structures.ecomax_800_d2 import is_d2_regulator_data
 from pyplumio.structures.network_info import (
     ATTR_NETWORK_INFO,
     EthernetParameters,
@@ -285,21 +288,48 @@ class AsyncProtocol(Protocol, EventManager[PhysicalDevice]):
             await self._close_writer()
             await asyncio.gather(*(device.shutdown() for device in self.data.values()))
 
+    async def _handle_panel_frame(self, frame: Frame, legacy_d2: bool) -> None:
+        """Dispatch legacy panel alerts only for a recognized D2 connection."""
+        if legacy_d2 and isinstance(frame, AlertsResponse):
+            device = await self._get_device_entry(DeviceType.ECOMAX)
+            device.handle_frame(frame)
+
+    async def _handle_received_frame(
+        self, frame: Frame, writer: FrameWriter, legacy_d2: bool
+    ) -> bool:
+        """Handle a received frame and retain the observed D2 layout state."""
+        self.statistics.update_received(frame)
+        if frame.sender == DeviceType.PANEL:
+            await self._handle_panel_frame(frame, legacy_d2)
+            return legacy_d2
+
+        if (
+            isinstance(frame, RegulatorDataMessage)
+            and frame.sender == DeviceType.ECOMAX
+        ):
+            legacy_d2 = is_d2_regulator_data(frame, frame.message)
+
+        if isinstance(frame, Request):
+            await self._send_reply(frame, writer)
+
+        device = await self._get_device_entry(frame.sender)
+        device.handle_frame(frame)
+        # Mark device as connected on first frame.
+        if not device.get_nowait(ATTR_CONNECTED):
+            await device.dispatch(ATTR_CONNECTED, True)
+
+        return legacy_d2
+
     async def frame_handler(self, reader: FrameReader, writer: FrameWriter) -> None:
         """Handle frame reads and writes."""
+        legacy_d2 = False
         await self.connected.wait()
         while self.connected.is_set():
             try:
                 if frame := await reader.read():
-                    self.statistics.update_received(frame)
-                    if isinstance(frame, Request):
-                        await self._send_reply(frame, writer)
-
-                    device = await self._get_device_entry(frame.sender)
-                    device.handle_frame(frame)
-                    # Mark device as connected on first frame.
-                    if not device.get_nowait(ATTR_CONNECTED):
-                        await device.dispatch(ATTR_CONNECTED, True)
+                    legacy_d2 = await self._handle_received_frame(
+                        frame, writer, legacy_d2
+                    )
 
             except ProtocolError as e:
                 self.statistics.failed_frames += 1
