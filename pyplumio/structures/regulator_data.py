@@ -6,6 +6,10 @@ from typing import Any, Final
 
 from pyplumio.data_types import BitArray, DataType
 from pyplumio.structures import StructureDecoder
+from pyplumio.structures.ecomax_800_d2 import (
+    decode_d2_regulator_data,
+    is_d2_regulator_data,
+)
 from pyplumio.structures.frame_versions import FrameVersionsStructure
 from pyplumio.structures.regulator_data_schema import ATTR_REGDATA_SCHEMA
 
@@ -39,6 +43,11 @@ class RegulatorDataStructure(StructureDecoder):
 
     def decode(self, message: bytes, data: dict[str, Any], offset: int = 0) -> None:
         """Decode bytes and return message data and offset."""
+        if is_d2_regulator_data(self.frame, message):
+            decode_d2_regulator_data(message, data)
+            self._offset = len(message)
+            return
+
         offset += 2
         regdata_version = f"{message[offset + 1]}.{message[offset]}"
         self._offset = offset
