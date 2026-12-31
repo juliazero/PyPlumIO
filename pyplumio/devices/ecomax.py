@@ -43,6 +43,7 @@ from pyplumio.parameters.ecomax import (
     get_ecomax_parameter_types,
     get_service_parameter_types,
 )
+from pyplumio.parameters.ecomax_800d import ATTR_D2_PARAMETERS, read_d2_parameters
 from pyplumio.structures.alerts import ATTR_TOTAL_ALERTS
 from pyplumio.structures.ecomax_800_d2 import is_d2_regulator_data
 from pyplumio.structures.ecomax_parameters import (
@@ -398,6 +399,10 @@ class EcoMAX(PhysicalDevice):
         Raw parameter values are kept under the original event name.
         """
         if self._legacy_d2:
+            await self.dispatch(
+                ATTR_D2_PARAMETERS,
+                read_d2_parameters(self.get_nowait(ATTR_PRODUCT), parameters),
+            )
             return
 
         _LOGGER.debug("Received device service parameters")

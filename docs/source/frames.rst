@@ -729,9 +729,13 @@ request are not part of automatic setup for this layout. No writable boiler
 control is derived from its operating state.
 
 The standard and service parameter events retain their raw index and
-:class:`~pyplumio.parameters.ParameterValues` pairs. The product identifier
-and parameter write semantics have not been verified. Consequently no
-generic writable parameter descriptions are applied to these tables.
+:class:`~pyplumio.parameters.ParameterValues` pairs. The device identified itself as ecoMAX 800D, product type ECOMAX_P (0)
+and product ID 0. When both this identity and the observed legacy
+telemetry layout match, the service parameter event also publishes
+a read-only mapping named d2_parameters. Its values are
+D2ParameterReading objects containing the service index, scaled value,
+limits and unit. Parameter write semantics have not been verified.
+No generic writable parameter descriptions are applied to these tables.
 
 The following service indices were confirmed by comparing independent
 changes made on the physical panel with captured read-only responses.
