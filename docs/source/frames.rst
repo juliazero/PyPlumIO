@@ -673,6 +673,53 @@ Handler
 
 .. autoclass:: pyplumio.structures.regulator_data.RegulatorDataStructure
 
+Legacy ecoMAX 800 D2 regulator data
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The captured ecoMAX 800 D2 firmware (module A 3.31.18.P1) broadcasts
+a fixed-layout regulator data message. It is decoded without a schema
+and exposed through the usual sensor events. Only the observed layout
+is recognized; other regulator messages continue to use the schema.
+
+Additional read-only sensor attributes:
+
+.. list-table::
+   :widths: 35 65
+   :header-rows: 1
+
+   * - Name
+     - Description
+   * - d2_message_code
+     - Raw live panel message code. Observed values include 0 (no message)
+       and 2 (no fuel). This is not the historical alert code enumeration.
+   * - fan_requested_power
+     - Retained fan power request in percent, which can remain nonzero
+       even when the fan output is off.
+
+For this layout, fan_power represents the effective output command,
+not a measured fan speed. The first mixer also exposes the following
+attributes:
+
+.. list-table::
+   :widths: 35 65
+   :header-rows: 1
+
+   * - Name
+     - Description
+   * - valve_position
+     - Controller-estimated valve opening in percent.
+   * - valve_command
+     - Stop, open or close output command, represented by
+       :class:`~pyplumio.structures.ecomax_800_d2.MixerValveCommand`.
+       Unrecognized combinations remain raw integers.
+   * - thermostat_demand
+     - Observed room thermostat demand signal associated with mixer 1.
+
+The decoder does not establish support for additional sensors, parameter
+writes or other firmware layouts.
+
+.. autoclass:: pyplumio.structures.ecomax_800_d2.MixerValveCommand
+
 SensorData
 ----------
 

@@ -70,6 +70,7 @@ def test_d2_unavailable_values() -> None:
         "heating_target",
         "water_heater_target",
         "fan_power",
+        "fan_requested_power",
     ):
         assert key not in sensors
 
@@ -82,7 +83,12 @@ def test_d2_manual_mode_and_mixer_target() -> None:
     message[0] = 5
     message[114] = 255
     message[181] = 42
+    message[176] = 255
+    message[1] |= 0x60
     sensors = _frame(bytes(message)).data[ATTR_SENSORS]
     assert sensors["state"] is DeviceState.MANUAL
     assert "target_temp" not in sensors["mixer_sensors"][0]
     assert "fan_power" not in sensors
+    assert "fan_requested_power" not in sensors
+    assert "valve_position" not in sensors["mixer_sensors"][0]
+    assert sensors["mixer_sensors"][0]["valve_command"] == 0x60

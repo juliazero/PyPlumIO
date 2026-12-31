@@ -33,8 +33,18 @@
         "0": {
           "current_temp": 49.30431,
           "target_temp": 44,
-          "pump": false
+          "pump": false,
+          "valve_position": 0,
+          "valve_command": 64,
+          "thermostat_demand": false
         }
+      },
+      "d2_message_code": 0,
+      "fan_requested_power": 90.0,
+      "modules": {
+        "module_a": "3.31.18.P1",
+        "__module__": "pyplumio.structures.sensor_data",
+        "__class__": "ConnectedModules"
       }
     }
   },
@@ -72,8 +82,18 @@
         "0": {
           "current_temp": 44.8576,
           "target_temp": 44,
-          "pump": false
+          "pump": false,
+          "valve_position": 0,
+          "valve_command": 64,
+          "thermostat_demand": false
         }
+      },
+      "d2_message_code": 0,
+      "fan_requested_power": 95.0,
+      "modules": {
+        "module_a": "3.31.18.P1",
+        "__module__": "pyplumio.structures.sensor_data",
+        "__class__": "ConnectedModules"
       }
     }
   },
@@ -111,8 +131,18 @@
         "0": {
           "current_temp": 33.09626,
           "target_temp": 45,
-          "pump": true
+          "pump": true,
+          "valve_position": 0,
+          "valve_command": 64,
+          "thermostat_demand": true
         }
+      },
+      "d2_message_code": 0,
+      "fan_requested_power": 95.0,
+      "modules": {
+        "module_a": "3.31.18.P1",
+        "__module__": "pyplumio.structures.sensor_data",
+        "__class__": "ConnectedModules"
       }
     }
   },
@@ -150,8 +180,165 @@
         "0": {
           "current_temp": 32.15614,
           "target_temp": 44,
-          "pump": false
+          "pump": false,
+          "valve_position": 0,
+          "valve_command": 64,
+          "thermostat_demand": false
         }
+      },
+      "d2_message_code": 2,
+      "fan_requested_power": 95.0,
+      "modules": {
+        "module_a": "3.31.18.P1",
+        "__module__": "pyplumio.structures.sensor_data",
+        "__class__": "ConnectedModules"
+      }
+    }
+  },
+  {
+    "id": "mixer_opening",
+    "message": {
+      "items": [
+        "03B5000000000000000000000000000000000000000000000000000000000000000000000000",
+        "000000BC3673425C7504422299744286217042000000007AC1DA420000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "2D503C0000000000000000000000000000000000000000000000000000000000000000000000",
+        "00000000000000031F12500100000000000000000000000003000000005F0000000000000000",
+        "0000000000000000000000000000000000000000000000000000BE4200000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "00000000000000000000000000000000000000000000000000000000"
+      ],
+      "__bytearray__": true
+    },
+    "data": {
+      "state": 3,
+      "fan": true,
+      "circulation_pump": false,
+      "heating_pump": true,
+      "water_heater_pump": false,
+      "fan_power": 95.0,
+      "upper_buffer_temp": 60.80345153808594,
+      "heating_temp": 61.14954376220703,
+      "water_heater_temp": 60.032737731933594,
+      "exhaust_temp": 109.37788391113281,
+      "heating_target": 80,
+      "water_heater_target": 60,
+      "mixers_connected": 1,
+      "mixer_sensors": {
+        "0": {
+          "current_temp": 33.11460876464844,
+          "target_temp": 45,
+          "pump": true,
+          "valve_position": 3,
+          "valve_command": 32,
+          "thermostat_demand": true
+        }
+      },
+      "d2_message_code": 0,
+      "fan_requested_power": 95.0,
+      "modules": {
+        "module_a": "3.31.18.P1",
+        "__module__": "pyplumio.structures.sensor_data",
+        "__class__": "ConnectedModules"
+      }
+    }
+  },
+  {
+    "id": "mixer_closing",
+    "message": {
+      "items": [
+        "03D5000000000000000000000000000000000000000000000000000000000000000000000000",
+        "00000018B972423EFF2A42C4CF744200D06F4200000000A4F2D9420000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "2D503C0000000000000000000000000000000000000000000000000000000000000000000000",
+        "00000000000000031F1250010000000000000000000000004D000000005F0000000000000000",
+        "0000000000000000000000000000000000000000000000000000BE4200000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "00000000000000000000000000000000000000000000000000000000"
+      ],
+      "__bytearray__": true
+    },
+    "data": {
+      "state": 3,
+      "fan": true,
+      "circulation_pump": false,
+      "heating_pump": true,
+      "water_heater_pump": false,
+      "fan_power": 95.0,
+      "upper_buffer_temp": 60.680755615234375,
+      "heating_temp": 61.20289611816406,
+      "water_heater_temp": 59.953125,
+      "exhaust_temp": 108.97390747070312,
+      "heating_target": 80,
+      "water_heater_target": 60,
+      "mixers_connected": 1,
+      "mixer_sensors": {
+        "0": {
+          "current_temp": 42.74925994873047,
+          "target_temp": 45,
+          "pump": true,
+          "valve_position": 77,
+          "valve_command": 64,
+          "thermostat_demand": true
+        }
+      },
+      "d2_message_code": 0,
+      "fan_requested_power": 95.0,
+      "modules": {
+        "module_a": "3.31.18.P1",
+        "__module__": "pyplumio.structures.sensor_data",
+        "__class__": "ConnectedModules"
+      }
+    }
+  },
+  {
+    "id": "mixer_stopped",
+    "message": {
+      "items": [
+        "0395000000000000000000000000000000000000000000000000000000000000000000000000",
+        "000000EAAB724289FF3542E0EE7442ECC06F4200000000E6A8D9420000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "2D503C0000000000000000000000000000000000000000000000000000000000000000000000",
+        "00000000000000031F12500100000000000000000000000047000000005F0000000000000000",
+        "0000000000000000000000000000000000000000000000000000BE4200000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "00000000000000000000000000000000000000000000000000000000"
+      ],
+      "__bytearray__": true
+    },
+    "data": {
+      "state": 3,
+      "fan": true,
+      "circulation_pump": false,
+      "heating_pump": true,
+      "water_heater_pump": false,
+      "fan_power": 95.0,
+      "upper_buffer_temp": 60.667884826660156,
+      "heating_temp": 61.2332763671875,
+      "water_heater_temp": 59.93840026855469,
+      "exhaust_temp": 108.82987976074219,
+      "heating_target": 80,
+      "water_heater_target": 60,
+      "mixers_connected": 1,
+      "mixer_sensors": {
+        "0": {
+          "current_temp": 45.49954605102539,
+          "target_temp": 45,
+          "pump": true,
+          "valve_position": 71,
+          "valve_command": 0,
+          "thermostat_demand": true
+        }
+      },
+      "d2_message_code": 0,
+      "fan_requested_power": 95.0,
+      "modules": {
+        "module_a": "3.31.18.P1",
+        "__module__": "pyplumio.structures.sensor_data",
+        "__class__": "ConnectedModules"
       }
     }
   }
